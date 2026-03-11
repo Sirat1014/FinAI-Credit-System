@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinAI | History Logs</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --sidebar-color: #1a237e; --bg-light: #f8f9fa; }
+        body { background-color: var(--bg-light); font-family: 'Segoe UI', sans-serif; }
+        .wrapper { display: flex; width: 100%; align-items: stretch; }
+        #sidebar { min-width: 250px; max-width: 250px; background: var(--sidebar-color); color: #fff; min-height: 100vh; }
+        #content { width: 100%; padding: 40px; }
+        .sidebar-header { padding: 20px; background: #121858; text-align: center; }
+        #sidebar ul li a { padding: 15px 25px; display: block; color: #fff; text-decoration: none; }
+        .main-card { background: #fff; border: none; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); padding: 30px; }
+        code { color: #d63384; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <nav id="sidebar">
+            <div class="sidebar-header"><h3>FinAI</h3></div>
+            <ul class="list-unstyled components text-white">
+                <li><a href="/"><i class="fas fa-plus-circle me-2"></i> New Evaluation</a></li>
+                <li style="background: #3949ab;"><a href="/history"><i class="fas fa-history me-2"></i> View History</a></li>
+                <li><a href="/analytics"><i class="fas fa-chart-pie me-2"></i> Risk Analytics</a></li>
+                <li class="mt-5"><a href="/logout" class="text-warning"><i class="fas fa-sign-out-alt me-2"></i> Sign Out</a></li>
+            </ul>
+        </nav>
+
+        <div id="content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold">Application Audit Logs</h2>
+                <a href="/" class="btn btn-primary"><i class="fas fa-plus me-2"></i> New Entry</a>
+            </div>
+
+            <div class="main-card">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Applicant</th>
+                                <th>Status</th>
+                                <th>PAN Number</th>
+                                <th>Annual Income</th>
+                                <th>Loan Request</th>
+                                <th>Score</th>
+                                <th>AI Result</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                            <tr>
+                                <td><div class="fw-bold">{{ row['fullname'] }}</div></td>
+                                <td>
+                                    <span class="badge {% if row['employment_status'] == 'Salaried' %} bg-info {% elif row['employment_status'] == 'Unemployed' %} bg-warning text-dark {% else %} bg-secondary {% endif %}">
+                                        {{ row['employment_status'] }}
+                                    </span>
+                                </td>
+                                <td><code>{{ row['pan_number'] }}</code></td>
+                                <td>₹{{ "{:,.0f}".format(row['income']) }}</td>
+                                <td>₹{{ "{:,.0f}".format(row['loan']) }}</td>
+                                <td><span class="badge bg-primary">{{ row['score'] }}</span></td>
+                                <td>
+                                    <span class="badge {% if row['result'] == 'Approved' %} bg-success {% else %} bg-danger {% endif %}">
+                                        {{ row['result'] }}
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <a href="/delete/{{ row['id'] }}" 
+                                       class="btn btn-outline-danger btn-sm"
+                                       onclick="return confirm('Delete this audit record?')">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

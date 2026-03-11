@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinAI | AI Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --sidebar-color: #1a237e; --bg-light: #f8f9fa; }
+        body { background-color: var(--bg-light); font-family: 'Segoe UI', sans-serif; }
+        .wrapper { display: flex; width: 100%; align-items: stretch; }
+        #sidebar { min-width: 250px; max-width: 250px; background: var(--sidebar-color); color: #fff; min-height: 100vh; transition: all 0.3s; }
+        #content { width: 100%; padding: 40px; }
+        .sidebar-header { padding: 20px; background: #121858; text-align: center; }
+        #sidebar ul li a { padding: 15px 25px; display: block; color: #fff; text-decoration: none; }
+        #sidebar ul li.active > a { background: #3949ab; border-left: 5px solid #00d2ff; }
+        .main-card { background: #fff; border: none; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); padding: 30px; }
+        .form-label { font-weight: 600; font-size: 0.85rem; color: #555; text-transform: uppercase; }
+        .btn-evaluate { background: var(--sidebar-color); color: white; border: none; padding: 15px; border-radius: 10px; font-weight: 700; width: 100%; transition: 0.3s; }
+        .btn-evaluate:hover { background: #121858; transform: translateY(-2px); }
+        .result-card { border-radius: 15px; animation: slideIn 0.5s ease-out; position: sticky; top: 20px; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        @media print { .no-print, #sidebar, .btn-evaluate { display: none !important; } }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <nav id="sidebar" class="no-print">
+            <div class="sidebar-header"><h3>FinAI</h3></div>
+            <ul class="list-unstyled components text-white">
+                <li class="active"><a href="/"><i class="fas fa-plus-circle me-2"></i> New Evaluation</a></li>
+                <li><a href="/history"><i class="fas fa-history me-2"></i> View History</a></li>
+                <li><a href="/analytics"><i class="fas fa-chart-pie me-2"></i> Risk Analytics</a></li>
+                <li class="mt-5"><a href="/logout" class="text-warning"><i class="fas fa-sign-out-alt me-2"></i> Sign Out</a></li>
+            </ul>
+        </nav>
+
+        <div id="content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ category }} alert-dismissible fade show no-print" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+                <h2 class="fw-bold">Credit Assessment Dashboard</h2>
+                <div class="text-muted small text-end">
+                    Officer: <strong>{{ user_name }}</strong><br>
+                    <span id="currentDate"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-8 no-print">
+                    <div class="main-card">
+                        <form action="/predict" method="POST" enctype="multipart/form-data">
+                            <h5 class="mb-4 text-primary fw-bold border-bottom pb-2">Applicant Identity</h5>
+                            <div class="mb-3">
+                                <label class="form-label">Full Legal Name</label>
+                                <input type="text" name="fullname" class="form-control" placeholder="Enter applicant's name" required>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Date of Birth</label>
+                                    <input type="date" name="dob" class="form-control" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Government ID (PAN)</label>
+                                    <input type="text" name="pan_number" class="form-control" placeholder="ABCDE1234F" required>
+                                </div>
+                            </div>
+
+                            <h5 class="mb-4 mt-4 text-primary fw-bold border-bottom pb-2">Verification Layer</h5>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Employment Status</label>
+                                    <select name="employment_status" class="form-select" required>
+                                        <option value="" selected disabled>Select Status</option>
+                                        <option value="salaried">Salaried (Payroll Verified)</option>
+                                        <option value="self_employed">Self-Employed / Business</option>
+                                        <option value="unemployed">Unemployed</option>
+                                    </select>
+                                    <small class="text-muted">Income is verified based on status & PAN.</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Financial Document</label>
+                                    <input type="file" name="salary_doc" class="form-control" accept=".jpg,.jpeg,.png,.pdf" required>
+                                </div>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-md-12">
+                                    <label class="form-label">Capital Loan Request (₹)</label>
+                                    <input type="number" name="loan" class="form-control" placeholder="e.g., 500000" required>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-evaluate">
+                                <i class="fas fa-shield-check me-2"></i> VERIFY & AUTHORIZE AI EVALUATION
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    {% if prediction_text %}
+                    <div class="result-card shadow-lg bg-white border-start {% if prediction_text == 'Approved' %} border-success {% else %} border-danger {% endif %} border-5 p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge {% if prediction_text == 'Approved' %} bg-success {% else %} bg-danger {% endif %}">DECISION</span>
+                            <small class="text-muted">{{ p_time }}</small>
+                        </div>
+
+                        <h3 class="fw-bold {% if prediction_text == 'Approved' %} text-success {% else %} text-danger {% endif %}">
+                            {{ prediction_text }}
+                        </h3>
+
+                        <div class="p-3 rounded mb-3 bg-light">
+                            <h6 class="small fw-bold text-muted mb-3 text-uppercase">Audit Details: {{ p_name }}</h6>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="small text-secondary">Status:</span>
+                                <span class="fw-bold small text-dark">{{ p_emp }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="small text-secondary">Verified Income:</span>
+                                <span class="fw-bold small text-dark">₹{{ "{:,.0f}".format(p_income) }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="small text-secondary">Bureau Score:</span>
+                                <span class="fw-bold small text-primary">{{ p_score }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="small text-secondary">AI Confidence:</span>
+                                <span class="fw-bold small">{{ confidence }}%</span>
+                            </div>
+                        </div>
+
+                        <button onclick="window.print()" class="btn btn-outline-primary btn-sm w-100 no-print">
+                            <i class="fas fa-print me-2"></i> Print Approval Letter
+                        </button>
+                    </div>
+                    {% else %}
+                    <div class="text-center p-5 text-muted main-card h-100 d-flex flex-column justify-content-center border-dashed">
+                        <i class="fas fa-user-tie fa-4x mb-3 opacity-25"></i>
+                        <p class="fw-bold">Evaluation Ready</p>
+                        <p class="small">Select employment status and upload documentation to begin risk scoring.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('currentDate').innerText = new Date().toLocaleDateString('en-GB', {
+            day: 'numeric', month: 'short', year: 'numeric'
+        });
+    </script>
+</body>
+</html>
